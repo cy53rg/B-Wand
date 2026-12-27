@@ -1,7 +1,7 @@
-"""Adaptive One Euro Filter for smooth, low-latency cursor movement."""
+"""Adaptive One Euro Filter + deadzone for silky-smooth cursor glide."""
 
 import math
-from typing import Optional
+from typing import Optional, Tuple
 
 
 class _LowPassFilter:
@@ -28,8 +28,8 @@ class OneEuroFilter:
 
     def __init__(
         self,
-        min_cutoff: float = 1.2,
-        beta: float = 0.04,
+        min_cutoff: float = 0.85,
+        beta: float = 0.06,
         d_cutoff: float = 1.0,
     ) -> None:
         self.min_cutoff = min_cutoff
@@ -72,15 +72,30 @@ class OneEuroFilter:
 
 
 class CursorSmoother:
-    """2D cursor smoother using independent X and Y One Euro Filters."""
+    """2D cursor smoother with sub-pixel deadzone to prevent micro-tremor."""
 
-    def __init__(self, min_cutoff: float = 1.2, beta: float = 0.04, d_cutoff: float = 1.0) -> None:
+    def __init__(
+        self,
+        min_cutoff: float = 0.85,
+        beta: float = 0.06,
+        d_cutoff: float = 1.0,
+        deadzone_px: float = 2.0,
+    ) -> None:
         self._fx = OneEuroFilter(min_cutoff, beta, d_cutoff)
         self._fy = OneEuroFilter(min_cutoff, beta, d_cutoff)
+        self._deadzone_px = deadzone_px
+        self._last_out: Optional[Tuple[float, float]] = None
 
-    def update(self, x: float, y: float, timestamp: float) -> tuple[float, float]:
-        return self._fx.filter(x, timestamp), self._fy.filter(y, timestamp)
+    def update(self, x: float, y: float, timestamp: float) -> Tuple[float, float]:
+        fx = self._fx.filter(x, timestamp)
+        fy = self._fy.filter(y, timestamp)
+        if self._last_out is not None and self._deadzone_px > 0.0:
+            if math.hypot(fx - self._last_out[0], fy - self._last_out[1]) < self._deadzone_px:
+                return self._last_out
+        self._last_out = (fx, fy)
+        return self._last_out
 
     def reset(self) -> None:
         self._fx.reset()
         self._fy.reset()
+        self._last_out = None

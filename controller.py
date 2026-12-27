@@ -1,44 +1,41 @@
-"""Windows desktop input executor using PyAutoGUI with DPI awareness."""
+"""Desktop controller mapping gestures and custom actions to native Win32 SendInput."""
 
-import ctypes
-import sys
 from typing import Tuple
-
-import pyautogui
 
 from config import GestureConfig
 from smoother import CursorSmoother
-
-
-def _enable_windows_dpi_awareness() -> None:
-    """Ensures screen dimensions and cursor coordinates match physical pixels on Windows."""
-    if sys.platform != "win32":
-        return
-    try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)  # Per-monitor DPI aware
-    except Exception:
-        try:
-            ctypes.windll.user32.SetProcessDPIAware()
-        except Exception:
-            pass
+from win32_input import (
+    VK_CONTROL,
+    VK_LEFT,
+    VK_LWIN,
+    VK_MEDIA_PLAY_PAUSE,
+    VK_MENU,
+    VK_RIGHT,
+    VK_S,
+    VK_SHIFT,
+    VK_TAB,
+    VK_VOLUME_DOWN,
+    VK_VOLUME_MUTE,
+    VK_VOLUME_UP,
+    VK_W,
+    Win32Input,
+)
 
 
 class DesktopController:
-    """Translates normalized cursor coordinates and gesture actions into Windows OS inputs."""
+    """Translates normalized palm coordinates and gesture actions into Windows OS inputs."""
 
     def __init__(self, cfg: GestureConfig) -> None:
-        _enable_windows_dpi_awareness()
         self.cfg = cfg
         self.dry_run = cfg.dry_run
+        self._input = Win32Input()
+        self.screen_w, self.screen_h = self._input.screen_size()
 
-        pyautogui.FAILSAFE = True
-        pyautogui.PAUSE = 0
-
-        self.screen_w, self.screen_h = pyautogui.size()
         self.smoother = CursorSmoother(
             min_cutoff=cfg.filter_min_cutoff,
             beta=cfg.filter_beta,
             d_cutoff=cfg.filter_d_cutoff,
+            deadzone_px=cfg.cursor_deadzone_px,
         )
         self.last_action_label = ""
 
@@ -60,7 +57,7 @@ class DesktopController:
         sx, sy = self.smoother.update(raw_x, raw_y, timestamp)
         ix, iy = int(round(sx)), int(round(sy))
         if not self.dry_run:
-            pyautogui.moveTo(ix, iy, _pause=False)
+            self._input.move_abs(ix, iy)
         return ix, iy
 
     def execute(self, action: str, value: object = None) -> None:
@@ -69,33 +66,44 @@ class DesktopController:
             return
 
         if action == "click":
-            pyautogui.click(_pause=False)
+            self._input.left_click()
         elif action == "right_click":
-            pyautogui.rightClick(_pause=False)
+            self._input.right_click()
         elif action == "mouse_down":
-            pyautogui.mouseDown(_pause=False)
+            self._input.left_down()
         elif action == "mouse_up":
-            pyautogui.mouseUp(_pause=False)
+            self._input.left_up()
         elif action == "swipe_right":
-            pyautogui.press("right", _pause=False)
+            self._input.key_tap(VK_RIGHT)
         elif action == "swipe_left":
-            pyautogui.press("left", _pause=False)
+            self._input.key_tap(VK_LEFT)
         elif action == "scroll":
-            pyautogui.scroll(int(value or 0), _pause=False)
+            self._input.scroll(int(value or 0))
         elif action == "zoom":
             direction = int(value or 0)
             if direction != 0:
-                pyautogui.keyDown("ctrl", _pause=False)
-                try:
-                    pyautogui.scroll(direction * self.cfg.zoom_wheel_amount, _pause=False)
-                finally:
-                    pyautogui.keyUp("ctrl", _pause=False)
+                self._input.zoom(direction * self.cfg.zoom_wheel_amount)
+        elif action == "PLAY_PAUSE":
+            self._input.key_tap(VK_MEDIA_PLAY_PAUSE)
+        elif action == "MUTE":
+            self._input.key_tap(VK_VOLUME_MUTE)
+        elif action == "VOLUME_UP":
+            self._input.key_tap(VK_VOLUME_UP)
+        elif action == "VOLUME_DOWN":
+            self._input.key_tap(VK_VOLUME_DOWN)
+        elif action == "ALT_TAB":
+            self._input.hotkey(VK_MENU, VK_TAB)
+        elif action == "SCREENSHOT":
+            self._input.hotkey(VK_LWIN, VK_SHIFT, VK_S)
+        elif action == "NEXT_TAB":
+            self._input.hotkey(VK_CONTROL, VK_TAB)
+        elif action == "CLOSE_TAB":
+            self._input.hotkey(VK_CONTROL, VK_W)
 
     def release_all(self) -> None:
         if not self.dry_run:
             try:
-                pyautogui.mouseUp(_pause=False)
-                pyautogui.keyUp("ctrl", _pause=False)
+                self._input.release_modifiers()
             except Exception:
                 pass
         self.smoother.reset()
