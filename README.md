@@ -1,36 +1,27 @@
 # B-Wand
 
-**B-Wand** is an open-source, touchless desktop gesture controller by **MeshFrontLab**. It turns a standard webcam into a smooth, on-device hand-tracking controller for Windows, letting you glide the cursor, tap/click, drag, swipe images or slides, scroll, zoom, and train your own custom hand gestures.
+**B-Wand** is an open-source, intent-aware, touchless desktop gesture controller by **MeshFrontLab**. It turns any standard webcam into a fluid, on-device controller for Windows that works even from a relaxed posture (such as lying down or resting your elbow), with zero external hardware and 100% local privacy.
 
-All computer vision runs **100% locally** on your machine using MediaPipe Hand Landmarker (21 3D hand landmarks). No cloud APIs, no external hardware, and your camera feed never leaves your device.
+## What Makes B-Wand Different (v0.3)
 
-## Core Gestures
-
-| Gesture | Hand Pose | Desktop Action |
-| :--- | :--- | :--- |
-| **Move Cursor** | Move your open or pointing hand naturally inside the tracking box | Smooth palm-anchored cursor glide |
-| **Tap / Click** | Quick pinch (thumb + index finger) with automatic pinch-lock | Left click |
-| **Drag / Slide** | Hold pinch (0.28s+) and move your hand | Click and drag |
-| **Right Click** | Quick pinch (thumb + middle finger) | Right click |
-| **Swipe Next / Prev** | Quick horizontal flick with an open hand | Right / Left arrow key |
-| **Scroll** | Two fingers up (index + middle), move up or down | Smooth vertical scroll |
-| **Zoom In / Reduce** | Two hands in frame, spread apart or bring together | `Ctrl` + scroll wheel zoom |
-| **Rest / Freeze** | Closed fist | Freezes cursor and releases drag |
-
-## Live Custom Gesture Trainer
-
-B-Wand includes a built-in, zero-latency custom gesture trainer:
-1. Press `T` in the preview window to enter **Train Mode** (press `T` again to cycle target actions such as `PLAY_PAUSE`, `MUTE`, `VOLUME_UP`, `VOLUME_DOWN`, `ALT_TAB`, `SCREENSHOT`, `NEXT_TAB`, or `CLOSE_TAB`).
-2. Hold your custom hand pose and press `R` to capture ~30 samples (~1 second).
-3. Your personal gesture profile saves to `models/custom_gestures.json` and activates immediately.
+- **Relaxed Relative Air-Trackpad Mode (Default):** Works anywhere your hand is visible in the camera frame (no "Gorilla Arm"). Whenever your hand engages, the cursor automatically centers to the middle of your screen and glides with speed-based acceleration.
+- **AI Intent Engine:** Combines 3D palm orientation, motion coherence, and wake/sleep hysteresis to ignore casual conversational hand movements (solving the "Midas Touch" problem).
+- **Fluid Grab-and-Carry ("Pack & Drop"):** Close an open hand into a cup/grab to pick up and carry windows, files, or sliders; open your hand to drop.
+- **Direct Point-and-Tap Mode (`M` key):** Point with your index finger and push slightly forward toward the screen to air-tap.
+- **True Bimanual Left/Right Two-Hand Control:** Keeps Left and Right hands strictly separated:
+  - **Two hands open, spread/pinch:** Smooth continuous zoom (`Ctrl` + wheel).
+  - **Two hands swipe horizontally together:** Switch Windows virtual desktops (`Win + Ctrl + Left/Right`).
+  - **Off-hand closed fist (Precision Clutch):** Drops dominant-hand cursor speed to 35% for pixel-accurate targeting.
+- **Live Custom Gesture Trainer (`T` key):** Record your own custom hand poses in 1 second for `PLAY_PAUSE`, `MUTE`, `VOLUME_UP`, `VOLUME_DOWN`, `ALT_TAB`, `SCREENSHOT`, `NEXT_TAB`, and `CLOSE_TAB`.
+- **Objective KPI Benchmarks:** Run `benchmark.py` and track progress across releases in [METRICS.md](METRICS.md).
 
 ## Keyboard Shortcuts
 
 - `Space`: Pause / Resume desktop control
+- `M`: Cycle Control Mode (`TRACKPAD` -> `POINT_TAP` -> `ABSOLUTE`)
+- `I`: Toggle AI Intent Gate ON / OFF
 - `D`: Toggle Dry-Run mode (visual detection without moving your mouse)
-- `T`: Cycle Train Mode target action (press `Esc` or cycle to `OFF` to exit)
-- `R`: Record samples for the selected custom gesture (in Train Mode)
-- `C`: Clear samples for the selected custom gesture (in Train Mode)
+- `T`: Cycle Train Mode custom action slots (`R` to record, `C` to clear, `Esc` to exit)
 - `Q`: Quit safely
 
 ## Quick Start (Windows)
@@ -41,10 +32,11 @@ python -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-Or double-click `run.bat`. To test gestures without moving your mouse:
+Run tests and the 7-metric benchmark:
 
 ```powershell
-.\.venv\Scripts\python.exe main.py --dry-run
+.\.venv\Scripts\python.exe -m unittest -v test_gestures.py
+.\.venv\Scripts\python.exe benchmark.py
 ```
 
 ## License

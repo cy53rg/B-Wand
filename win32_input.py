@@ -225,7 +225,9 @@ class Win32Input:
     def release_modifiers(self) -> None:
         self._dispatch(
             self._mouse_event(flags=MOUSEEVENTF_LEFTUP),
+            self._mouse_event(flags=MOUSEEVENTF_RIGHTUP),
             self._key_event(VK_CONTROL, key_up=True),
             self._key_event(VK_MENU, key_up=True),
             self._key_event(VK_SHIFT, key_up=True),
+            self._key_event(VK_LWIN, key_up=True),
         )
