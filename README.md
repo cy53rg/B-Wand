@@ -15,7 +15,25 @@
 - **Live Custom Gesture Trainer (`T` key):** Record your own custom hand poses in 1 second for `PLAY_PAUSE`, `MUTE`, `VOLUME_UP`, `VOLUME_DOWN`, `ALT_TAB`, `SCREENSHOT`, `NEXT_TAB`, and `CLOSE_TAB`.
 - **Objective KPI Benchmarks:** Run `benchmark.py` and track progress across releases in [METRICS.md](METRICS.md).
 
-## Keyboard Shortcuts
+## Air Whiteboard & Precision Drawing (v0.4)
+
+Test finger-tracking precision, write neatly in mid-air, and sketch with built-in curve smoothing and geometric shape autocorrect:
+
+```powershell
+.\.venv\Scripts\python.exe whiteboard.py
+```
+
+Or double-click `run_whiteboard.bat`.
+
+- **1 Finger (Index only):** Write / Draw with real-time One Euro stabilization and corner-preserving Chaikin curve smoothing.
+- **2 Fingers (Index + Middle):** Lift pen / Hover (dwell over top toolbar buttons for 0.45s to switch colors, brush size, undo, clear, or save hands-free).
+- **Open Palm (4 fingers):** Soft wide eraser.
+- **Closed Fist:** Rest / Pause.
+- **Auto-Shape Autocorrect (`A` key):** Automatically snaps deliberate lines, circles, ellipses, rectangles, and triangles while keeping handwritten letters crisp.
+- **Pen Style (`P` key):** Switch between Index-Finger Write (`INDEX`) and Pinch-to-Draw (`PINCH`).
+- **Dark Chalkboard / Light Whiteboard (`B` key)**, **Undo (`Z`)**, **Clear (`C`)**, **Save PNG (`S`)**.
+
+## Keyboard Shortcuts (Desktop Controller)
 
 - `Space`: Pause / Resume desktop control
 - `M`: Cycle Control Mode (`TRACKPAD` -> `POINT_TAP` -> `ABSOLUTE`)

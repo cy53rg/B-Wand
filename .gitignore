@@ -10,6 +10,7 @@ build/
 
 # Downloaded MediaPipe model binary (auto-downloaded on first run)
 models/*.task
+whiteboard_exports/
 
 # Local IDE / OS files
 .vscode/
